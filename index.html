@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Route: Life Reset</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Route">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#10212B">
+<style>
+:root{--bg:#EEF2F5;--card:#fff;--ink:#10212B;--mute:#5B6B76;--line:#D5DEE4;--red:#D8392B;--blue:#1C4E9D;--ok:#0E7A4F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A22;--card:#16252F;--ink:#E8EEF2;--mute:#93A4AF;--line:#263945;--red:#F0675A;--blue:#6FA0F0;--ok:#4CC38A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A22;--card:#16252F;--ink:#E8EEF2;--mute:#93A4AF;--line:#263945;--red:#F0675A;--blue:#6FA0F0;--ok:#4CC38A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+body{padding:0 16px 96px;max-width:560px;margin:0 auto}
+.stripe{height:8px;margin:0 -16px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,transparent 14px 28px,var(--blue) 28px 42px,transparent 42px 56px)}
+header{padding:18px 0 6px}
+h1{font:700 30px/1.1 Georgia,"Times New Roman",serif;margin:0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+h2{font:700 19px/1.2 Georgia,serif;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sec{margin-bottom:16px}.sec:last-child{margin-bottom:0}
+.bar{position:relative;height:12px;background:var(--line);border-radius:6px;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.big{font:700 40px/1 Georgia,serif}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{border:0;border-radius:8px;padding:12px 16px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.x{background:none;color:var(--mute);padding:6px 10px;min-height:0;font-size:20px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list>div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.list>div:first-child{border-top:0}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);margin:0;color:inherit;font-size:16px}
+.chk:first-child{border-top:0}
+.chk input{width:24px;height:24px;margin:0;flex:none}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.when{display:block;font-size:13px;color:var(--mute)}
+.week{display:flex;gap:6px;margin-top:12px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--mute)}
+.week b{display:block;margin-top:3px;padding:7px 0;border-radius:6px;border:1px solid var(--line);font-size:15px;color:var(--ink)}
+.week b.hi{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.rule{border-left:4px solid var(--red)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tab{flex:1;text-align:center;padding:14px 4px;font-weight:600;color:var(--mute);background:none;border:0;border-radius:0;min-height:52px}
+.tab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.pane{display:none}.pane.on{display:block}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header><h1>Route</h1><p class="sub" id="sub"></p></header>
+<main>
+<section class="pane on" id="p-today">
+  <div class="card" id="hero"></div>
+  <h2>Today</h2>
+  <div class="card" id="habits"></div>
+  <h2>Next three steps</h2>
+  <div class="card" id="next"></div>
+  <div class="card rule"><strong>If you slip</strong><p class="mute" style="margin:6px 0 0">Do not spiral. Get up immediately and leave the room. Tomorrow is a new tick.</p></div>
+</section>
+
+<section class="pane" id="p-ielts">
+  <h2>Where your bands stand</h2>
+  <div class="card" id="bands"></div>
+  <h2>Log a mock</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="m-sec">Section</label><select id="m-sec"><option>Reading</option><option>Listening</option><option>Writing</option><option>Speaking</option></select></div>
+      <div><label for="m-band">Band</label><select id="m-band"></select></div>
+    </div>
+    <label for="m-weak">Where you lost marks</label>
+    <select id="m-weak"><option value="">Not sure yet</option><option>True/False/Not Given</option><option>Matching headings</option><option>Summary completion</option><option>Multiple choice</option><option>Short answer</option><option>Timing</option><option>Vocabulary</option></select>
+    <label for="m-note">Note (optional)</label>
+    <input id="m-note" placeholder="Site, passage, what went wrong">
+    <p style="margin:14px 0 0"><button id="m-add">Save mock</button></p>
+  </div>
+  <h2>True/False/Not Given drill</h2>
+  <div class="card">
+    <div class="row"><div><div class="big" id="d-today">0</div><div class="mute">statements today</div></div><div class="mute" id="d-streak"></div></div>
+    <p style="margin:14px 0 0"><button id="d-add">Add 10</button> <button class="alt" id="d-sub">Undo 10</button></p>
+  </div>
+  <h2>History</h2>
+  <div class="card list" id="hist"></div>
+</section>
+
+<section class="pane" id="p-money">
+  <h2>Savings goals</h2>
+  <div class="card" id="goals"></div>
+  <h2>Add a deposit</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="s-amt">Amount (₦)</label><input id="s-amt" type="number" inputmode="decimal"></div>
+      <div><label for="s-goal">Goal</label><select id="s-goal"></select></div>
+    </div>
+    <label for="s-note">Note (optional)</label><input id="s-note" placeholder="Source">
+    <p style="margin:14px 0 0"><button id="s-add">Save deposit</button></p>
+  </div>
+  <div class="card list" id="deps"></div>
+  <h2>Proof of funds</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="f-target">Proof of funds (€)</label><input id="f-target" type="number" inputmode="decimal"></div>
+      <div><label for="f-tuition">Tuition to cover (€)</label><input id="f-tuition" type="number" inputmode="decimal"></div>
+      <div><label for="f-rate">₦ per €</label><input id="f-rate" type="number" inputmode="decimal"></div>
+      <div><label for="f-date">Need it by</label><input id="f-date" type="date"></div>
+    </div>
+    <p class="mute" style="margin:10px 0 0">Germany asks for €13,092 in a blocked account. For Finland you quoted €10,000 to 15,000, in your own account. Set tuition to 0 for a full waiver, and update the rate when it moves. Check current figures with the embassy before relying on these.</p>
+  </div>
+</section>
+
+<section class="pane" id="p-plan">
+  <h2>Road to February 2028</h2>
+  <div class="card" id="plan"></div>
+  <h2>Back up your data</h2>
+  <div class="card">
+    <p class="mute" style="margin-top:0">Data lives in this browser only. Copy a backup now and then.</p>
+    <button id="b-copy">Copy backup</button> <button class="alt" id="b-paste">Restore from backup</button>
+  </div>
+</section>
+</main>
+
+<nav role="tablist">
+  <button class="tab" role="tab" data-t="today" aria-selected="true">Today</button>
+  <button class="tab" role="tab" data-t="ielts" aria-selected="false">IELTS</button>
+  <button class="tab" role="tab" data-t="money" aria-selected="false">Funds</button>
+  <button class="tab" role="tab" data-t="plan" aria-selected="false">Plan</button>
+</nav>
+
+<script>
+var KEY='route-life-v1',START='2026-07-03',DEADLINE='2028-02-29',TARGET=6.5;
+var HABITS=[
+ ['ielts','IELTS: one hour of practice'],
+ ['sch','Scholarship sourcing: one hour'],
+ ['body','Body: trained or walked'],
+ ['mind','Mind: kept to my rule'],
+ ['ppl','Relationships: spoke to someone I care about'],
+ ['post','Unfazed: posted or made progress'],
+ ['log','Logged my day here']
+];
+var PLAN=[
+ ['cl','Clearance done and name on the graduating list','Done',1],
+ ['th','Thesis checked through Turnitin for NERD','Done',1],
+ ['sr','Get your statement of results (needed for NYSC; the certificate is not)','Now'],
+ ['pr','Raise ₦25k for the Null & Void prints, then shoot','This week'],
+ ['bl','Baseline mocks in all four IELTS sections','Dec 2026'],
+ ['al','Submit the Aalto application (window Dec 7 to Jan 5)','By Jan 5'],
+ ['em','Send the Helsinki professor email','Dec 2026'],
+ ['cv','Convocation','Feb 1, 2027'],
+ ['nv','Verify who gets paid for NYSC direct posting and what they deliver, before any money moves','Before paying'],
+ ['ny','NYSC registration through the school desk','Jan–Mar 2027'],
+ ['ie','Book IELTS after three mocks at 6.5 or higher, then sit it','Apr–May 2027'],
+ ['ap','Finland and Germany applications','Jun–Aug 2027'],
+ ['fu','Proof of funds sitting in your own account','By Dec 2027'],
+ ['vi','Visa filed','Late 2027'],
+ ['dc','NYSC discharge, then fly','Jan–Feb 2028']
+];
+var S;
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function dstr(d){return d.toLocaleDateString('en-CA')}
+function today(){return dstr(new Date())}
+function at(s){return new Date(s+'T00:00:00')}
+function dayN(){return Math.round((at(today())-at(START))/864e5)+1}
+function left(){return Math.round((at(DEADLINE)-at(today()))/864e5)}
+function ngn(n){return '₦'+Math.round(n).toLocaleString('en-NG')}
+function load(){
+ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+ var first=!S;S=S||{};
+ S.mocks=S.mocks||(first?[
+  {sec:'Reading',band:7.0,weak:'',note:'Pacific navigation and voyaging, 11/14',date:'2026-11-30'},
+  {sec:'Reading',band:5.5,weak:'',note:'William Gilbert and Magnetism, 8/13',date:'2026-11-30'},
+  {sec:'Reading',band:6.0,weak:'',note:'Many questionable answers',date:'2026-11-30'}]:[]);
+ S.deps=S.deps||[];S.drills=S.drills||{};
+ S.days=S.days||(first?{'2026-11-30':{ielts:1}}:{});
+ S.chk=S.chk||{};
+ if(first)PLAN.forEach(function(p){if(p[3])S.chk[p[0]]=true});
+ S.goals=S.goals||[
+  {id:'prints',name:'Null & Void prints',target:25000},
+  {id:'nysc',name:'NYSC posting (verify first)',target:120000},
+  {id:'ielts',name:'IELTS exam and costs',target:350000},
+  {id:'pof',name:'Proof of funds',target:0}];
+ S.f=S.f||{target:13092,tuition:0,rate:1570,date:'2027-12-15'};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function renderToday(){
+ var d=S.days[today()]||{},n=HABITS.filter(function(h){return d[h[0]]}).length,N=dayN();
+ $('hero').innerHTML='<div class="big">Day '+N+'</div><div class="mute">of 731, started July 3, 2026</div><div class="bar"><i style="width:'+Math.min(100,N/731*100)+'%"></i></div><p style="margin:12px 0 0"><strong>'+left()+' days</strong> until the end of February 2028: out of the country, or ready to fly.</p>';
+ var w='';
+ for(var i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);var c=S.days[dstr(dt)]||{},k=HABITS.filter(function(h){return c[h[0]]}).length;
+  w+='<div>'+dt.toLocaleDateString('en',{weekday:'narrow'})+'<b'+(k>=5?' class="hi"':'')+'>'+k+'</b></div>'}
+ $('habits').innerHTML=HABITS.map(function(h){var on=d[h[0]];
+  return '<label class="chk'+(on?' done':'')+'"><input type="checkbox" data-hab="'+h[0]+'"'+(on?' checked':'')+'><span>'+esc(h[1])+'</span></label>'}).join('')
+  +'<p class="mute" style="margin:12px 0 0">'+n+' of '+HABITS.length+' done today. Last seven days, with 5 or more in green:</p><div class="week">'+w+'</div>';
+ var nx=PLAN.filter(function(p){return !S.chk[p[0]]}).slice(0,3);
+ $('next').innerHTML=nx.length?nx.map(function(p){return '<div class="chk"><span>'+esc(p[1])+'<small class="when">'+p[2]+'</small></span></div>'}).join(''):'<div class="mute">Every step is ticked. Check the Plan tab.</div>';
+}
+
+function renderIelts(){
+ var h='';
+ ['Reading','Listening','Writing','Speaking'].forEach(function(s){
+  var m=S.mocks.filter(function(x){return x.sec===s});
+  var last=m.length?m[m.length-1].band:null;
+  var gap=last===null?'No mock yet':(last>=TARGET?'At target':(TARGET-last).toFixed(1)+' below target');
+  h+='<div class="sec"><div class="row"><strong>'+s+'</strong><span class="mute">'+(last===null?'–':'Latest '+last.toFixed(1))+', '+gap+'</span></div><div class="bar"><i style="width:'+((last||0)/9*100)+'%"></i><b style="left:'+(TARGET/9*100)+'%"></b></div></div>';
+ });
+ $('bands').innerHTML=h+'<p class="mute" style="margin:12px 0 0">Red line is band '+TARGET.toFixed(1)+'. No section should fall below 6.0.</p>';
+ var weak={};S.mocks.forEach(function(x){if(x.weak)weak[x.weak]=(weak[x.weak]||0)+1});
+ var top=Object.keys(weak).sort(function(a,b){return weak[b]-weak[a]})[0];
+ var hist=S.mocks.slice().reverse().map(function(x){var i=S.mocks.indexOf(x);
+  return '<div><div><strong>'+x.sec+' '+x.band.toFixed(1)+'</strong> <span class="mute">'+x.date+'</span>'+(x.weak?'<span class="when">Lost marks: '+esc(x.weak)+'</span>':'')+(x.note?'<span class="when">'+esc(x.note)+'</span>':'')+'</div><button class="x" data-del-mock="'+i+'" aria-label="Delete mock">×</button></div>'}).join('');
+ $('hist').innerHTML=(top?'<div class="mute">Most common weak spot: <strong>'+esc(top)+'</strong> ('+weak[top]+' mocks)</div>':'')+(hist||'<div class="mute">Log your first mock above.</div>');
+ var d=S.drills[today()]||0;$('d-today').textContent=d;
+ var st=0,dt=new Date();if(!d)dt.setDate(dt.getDate()-1);
+ while((S.drills[dstr(dt)]||0)>0){st++;dt.setDate(dt.getDate()-1)}
+ $('d-streak').textContent=st?st+'-day streak':'No streak yet';
+}
+
+function gname(id){var g=S.goals.filter(function(x){return x.id===id})[0];return g?g.name:'Other'}
+function renderMoney(){
+ var f=S.f,pofE=(+f.target||0)+(+f.tuition||0),pof=pofE*(+f.rate||0);
+ var days=f.date?Math.ceil((at(f.date)-at(today()))/864e5):0,mo=Math.max(1,Math.ceil(days/30.4));
+ $('goals').innerHTML=S.goals.map(function(g){
+  var t=g.id==='pof'?pof:(+g.target||0),sv=S.deps.reduce(function(a,x){return a+(x.goal===g.id?x.amt:0)},0),p=t?Math.min(100,sv/t*100):0,r=Math.max(0,t-sv);
+  var ex=g.id==='pof'?(days>0?(r?' Save '+ngn(r/mo)+' a month for '+mo+' months.':' Target reached.'):' Date passed: set a new one.'):'';
+  return '<div class="sec"><div class="row"><strong>'+esc(g.name)+'</strong><span class="mute">'+Math.round(p)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><p class="mute" style="margin:6px 0 0">'+ngn(sv)+' of '+ngn(t)+(g.id==='pof'?' (€'+pofE.toLocaleString()+')':'')+'.'+ex+'</p>'
+   +(g.id==='pof'?'':'<label for="t-'+g.id+'">Target (₦)</label><input id="t-'+g.id+'" type="number" inputmode="decimal" data-tgt="'+g.id+'" value="'+g.target+'">')+'</div>'}).join('');
+ ['target','tuition','rate','date'].forEach(function(k){if(document.activeElement!==$('f-'+k))$('f-'+k).value=f[k]});
+ $('deps').innerHTML=S.deps.slice().reverse().map(function(x){var i=S.deps.indexOf(x);
+  return '<div><div><strong>'+ngn(x.amt)+'</strong> <span class="mute">'+x.date+'</span><span class="when">'+esc(gname(x.goal))+(x.note?', '+esc(x.note):'')+'</span></div><button class="x" data-del-dep="'+i+'" aria-label="Delete deposit">×</button></div>'}).join('')||'<div class="mute">No deposits yet. Add each amount as it lands.</div>';
+}
+
+function renderPlan(){
+ $('plan').innerHTML=PLAN.map(function(p){var on=S.chk[p[0]];
+  return '<label class="chk'+(on?' done':'')+'"><input type="checkbox" data-chk="'+p[0]+'"'+(on?' checked':'')+'><span>'+esc(p[1])+'<small class="when">'+p[2]+'</small></span></label>'}).join('');
+ var n=PLAN.filter(function(p){return S.chk[p[0]]}).length;
+ $('sub').textContent='Day '+dayN()+' · '+n+' of '+PLAN.length+' steps done';
+}
+function renderAll(){renderToday();renderIelts();renderMoney();renderPlan()}
+
+(function init(){
+ load();
+ var b='';for(var v=4;v<=9;v+=.5)b+='<option'+(v===6?' selected':'')+'>'+v.toFixed(1)+'</option>';$('m-band').innerHTML=b;
+ $('s-goal').innerHTML=S.goals.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join('');
+ document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===t)});
+  document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t.dataset.t)});window.scrollTo(0,0)}});
+ $('m-add').onclick=function(){S.mocks.push({sec:$('m-sec').value,band:parseFloat($('m-band').value),weak:$('m-weak').value,note:$('m-note').value.trim(),date:today()});$('m-note').value='';save();renderIelts()};
+ $('d-add').onclick=function(){S.drills[today()]=(S.drills[today()]||0)+10;save();renderIelts()};
+ $('d-sub').onclick=function(){S.drills[today()]=Math.max(0,(S.drills[today()]||0)-10);save();renderIelts()};
+ $('s-add').onclick=function(){var a=parseFloat($('s-amt').value);if(!a||a<=0){$('s-amt').focus();return}S.deps.push({amt:a,goal:$('s-goal').value,note:$('s-note').value.trim(),date:today()});$('s-amt').value='';$('s-note').value='';save();renderMoney()};
+ ['target','tuition','rate','date'].forEach(function(k){$('f-'+k).oninput=function(){S.f[k]=this.value;save();renderMoney()}});
+ document.body.addEventListener('click',function(e){var t=e.target;
+  if(t.dataset.delMock){S.mocks.splice(+t.dataset.delMock,1);save();renderIelts()}
+  if(t.dataset.delDep){S.deps.splice(+t.dataset.delDep,1);save();renderMoney()}});
+ document.body.addEventListener('change',function(e){var t=e.target;
+  if(t.dataset.hab){var d=S.days[today()]=S.days[today()]||{};d[t.dataset.hab]=t.checked;save();renderToday()}
+  if(t.dataset.chk){S.chk[t.dataset.chk]=t.checked;save();renderPlan();renderToday()}
+  if(t.dataset.tgt){S.goals.forEach(function(g){if(g.id===t.dataset.tgt)g.target=+t.value||0});save();renderMoney()}});
+ $('b-copy').onclick=function(){var s=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){$('b-copy').textContent='Copied'}).catch(function(){prompt('Copy this backup:',s)})};
+ $('b-paste').onclick=function(){var s=prompt('Paste your backup here:');if(!s)return;try{var o=JSON.parse(s);if(!o.mocks||!o.f)throw 0;localStorage.setItem(KEY,JSON.stringify(o));load();renderAll()}catch(e){alert('That backup could not be read. Copy it again in full.')}};
+ renderAll();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
