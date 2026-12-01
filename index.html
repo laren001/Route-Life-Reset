@@ -51,6 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .week div{flex:1;text-align:center;font-size:12px;color:var(--mute)}
 .week b{display:block;margin-top:3px;padding:7px 0;border-radius:6px;border:1px solid var(--line);font-size:15px;color:var(--ink)}
 .week b.hi{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.ph{font:700 16px/1.2 Georgia,serif;margin:18px 0 2px}.ph:first-child{margin-top:0}
 .rule{border-left:4px solid var(--red)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 .tab{flex:1;text-align:center;padding:14px 4px;font-weight:600;color:var(--mute);background:none;border:0;border-radius:0;min-height:52px}
@@ -150,22 +151,47 @@ var HABITS=[
  ['log','Logged my day here']
 ];
 var PLAN=[
+ ['#','This month (Dec 2026)'],
  ['cl','Clearance done and name on the graduating list','Done',1],
  ['th','Thesis checked through Turnitin for NERD','Done',1],
- ['sr','Get your statement of results (needed for NYSC; the certificate is not)','Now'],
+ ['pp','International passport valid to at least Aug 2029 (18 to 24 months past Feb 2028); apply now if you have none, then scan the bio page as a colour PDF','Now'],
  ['pr','Raise ₦25k for the Null & Void prints, then shoot','This week'],
+ ['sr','Statement of results, official (needed for NYSC; apply for the certificate when released)','Now'],
+ ['tr','Official transcript, stamped and signed, with the grading scale explained','Dec 2026'],
  ['bl','Baseline mocks in all four IELTS sections','Dec 2026'],
  ['al','Submit the Aalto application (window Dec 7 to Jan 5)','By Jan 5'],
  ['em','Send the Helsinki professor email','Dec 2026'],
- ['cv','Convocation','Feb 1, 2027'],
+ ['#','Documents (by Feb 2027)'],
+ ['wa','WAEC or NECO certificate scanned, with scratch cards and PINs on hand (uni-assist needs them)','Jan 2027'],
+ ['mi','Medium of Instruction letter from the registry: signed, stamped, whole B.Eng. taught in English','Jan 2027'],
+ ['ph','Passport photo: studio headshot, plain white background, Schengen biometric standard','Jan 2027'],
+ ['cn','Convocation','Feb 1, 2027'],
+ ['#','Application assets (Jan to May 2027)'],
+ ['ec','Europass CV, 2 pages: thesis, NSE membership, skills, work with exact dates','Jan 2027'],
+ ['ml','Master motivation letter, plus a tailored version per programme naming modules, labs and faculty','Jan–Mar 2027'],
+ ['rf','Two academic references on letterhead (thesis supervisor and HOD); brief them 4 to 6 weeks before each deadline','Jan 2027'],
+ ['rs','Proof of residency issued within 12 months (utility bill, LGA certificate, or NYSC PPA letter)','Mar–May 2027'],
+ ['ne','NYSC and technical experience record: posting and clearance letters','During service'],
+ ['sy','NAWA SYRENA recognition statement, only for Polish-coordinated programmes like SBBE (up to 60 days)','Dec–Jan'],
+ ['#','Applications: Autumn 2027 cycle'],
+ ['sb','EMJM-SBBE and other Erasmus Mundus bioenergy or sustainability programmes (SBBE opens Jan 2027)','Jan–Feb 2027'],
+ ['ua','Self-funded uni-assist applications for German Winter Semester (for example TH Köln REM)','Feb–Mar 2027'],
+ ['#','NYSC'],
  ['nv','Verify who gets paid for NYSC direct posting and what they deliver, before any money moves','Before paying'],
  ['ny','NYSC registration through the school desk','Jan–Mar 2027'],
- ['ie','Book IELTS after three mocks at 6.5 or higher, then sit it','Apr–May 2027'],
- ['ap','Finland and Germany applications','Jun–Aug 2027'],
- ['fu','Proof of funds sitting in your own account','By Dec 2027'],
+ ['#','IELTS'],
+ ['ie','Book IELTS after three mocks at 6.5 or higher, then sit it (6.5 overall, none below 6.0)','Apr–May 2027'],
+ ['#','Applications: Summer 2028 entry (arrive Feb or Mar 2028)'],
+ ['sh','Shortlist German public universities with a Summer Semester 2028 start in renewable energy, environmental or process engineering (DAAD database)','Mar–May 2027'],
+ ['ss','Submit the Summer 2028 applications via uni-assist or direct portals','Jun–Oct 2027'],
+ ['#','Money and visa'],
+ ['sc','If a full scholarship comes (Erasmus Mundus, NAWA, DAAD), the award letter replaces proof of funds','On award'],
+ ['fu','Proof of funds sitting in your own account, plus about €1,500 to 2,000 for flight, visa fee and first month','By Dec 2027'],
+ ['bk','Book the German or Schengen visa appointment the day an offer arrives (waitlists run 3 to 5 months)','On offer'],
  ['vi','Visa filed','Late 2027'],
  ['dc','NYSC discharge, then fly','Jan–Feb 2028']
 ];
+var ITEMS=PLAN.filter(function(p){return p[0]!=='#'});
 var S;
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -204,7 +230,7 @@ function renderToday(){
  $('habits').innerHTML=HABITS.map(function(h){var on=d[h[0]];
   return '<label class="chk'+(on?' done':'')+'"><input type="checkbox" data-hab="'+h[0]+'"'+(on?' checked':'')+'><span>'+esc(h[1])+'</span></label>'}).join('')
   +'<p class="mute" style="margin:12px 0 0">'+n+' of '+HABITS.length+' done today. Last seven days, with 5 or more in green:</p><div class="week">'+w+'</div>';
- var nx=PLAN.filter(function(p){return !S.chk[p[0]]}).slice(0,3);
+ var nx=ITEMS.filter(function(p){return !S.chk[p[0]]}).slice(0,3);
  $('next').innerHTML=nx.length?nx.map(function(p){return '<div class="chk"><span>'+esc(p[1])+'<small class="when">'+p[2]+'</small></span></div>'}).join(''):'<div class="mute">Every step is ticked. Check the Plan tab.</div>';
 }
 
@@ -243,10 +269,12 @@ function renderMoney(){
 }
 
 function renderPlan(){
- $('plan').innerHTML=PLAN.map(function(p){var on=S.chk[p[0]];
+ $('plan').innerHTML=PLAN.map(function(p){
+  if(p[0]==='#')return '<h3 class="ph">'+esc(p[1])+'</h3>';
+  var on=S.chk[p[0]];
   return '<label class="chk'+(on?' done':'')+'"><input type="checkbox" data-chk="'+p[0]+'"'+(on?' checked':'')+'><span>'+esc(p[1])+'<small class="when">'+p[2]+'</small></span></label>'}).join('');
- var n=PLAN.filter(function(p){return S.chk[p[0]]}).length;
- $('sub').textContent='Day '+dayN()+' · '+n+' of '+PLAN.length+' steps done';
+ var n=ITEMS.filter(function(p){return S.chk[p[0]]}).length;
+ $('sub').textContent='Day '+dayN()+' · '+n+' of '+ITEMS.length+' steps done';
 }
 function renderAll(){renderToday();renderIelts();renderMoney();renderPlan()}
 
